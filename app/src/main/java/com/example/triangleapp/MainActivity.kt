@@ -131,13 +131,18 @@ fun NumberEntry(
                 val a = validNumber(first)
                 val b = validNumber(second)
                 val c = validNumber(third)
+                val inputs = "[$first, $second, $third]"
 
-                result = if (a != null && b != null && c != null) {
-                    if (isLandscape) focusManager.clearFocus()
-                    val triangleType = classifyTriangle(SideLengths(a, b, c))
-                    "[${first}, ${second}, ${third}] = $triangleType"
-                } else {
-                    null
+                result = when {
+                    listOf(first, second, third).any { it.isBlank() } ->
+                        "$inputs = invalid input (need more input)"
+
+                    a != null && b != null && c != null -> {
+                        if (isLandscape) focusManager.clearFocus()
+                        "$inputs = ${classifyTriangle(SideLengths(a, b, c))}"
+                    }
+
+                    else -> null
                 }
             }) {
                 Text("Submit")
