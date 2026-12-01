@@ -1,4 +1,5 @@
 package com.example.triangleapp
+import android.content.Intent
 
 import android.content.res.Configuration
 import android.os.Bundle
@@ -39,7 +40,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             TriangleAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    NumberEntry(modifier = Modifier.padding(innerPadding))
+                    NumberEntry(
+                        modifier = Modifier.padding(innerPadding),
+                        onExit = {
+                            val homeIntent = Intent(Intent.ACTION_MAIN)
+                            homeIntent.addCategory(Intent.CATEGORY_HOME)
+                            homeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(homeIntent)
+                            finishAndRemoveTask()
+
+                        })
                 }
             }
         }
@@ -74,7 +84,10 @@ fun classifyTriangle(sides: SideLengths): String {
 }
 
 @Composable
-fun NumberEntry(modifier: Modifier = Modifier) {
+fun NumberEntry(
+    modifier: Modifier = Modifier,
+    onExit: () -> Unit
+) {
     var first by rememberSaveable { mutableStateOf("") }
     var second by rememberSaveable { mutableStateOf("") }
     var third by rememberSaveable { mutableStateOf("") }
@@ -129,7 +142,9 @@ fun NumberEntry(modifier: Modifier = Modifier) {
             }) {
                 Text("Submit")
             }
-
+            Button(onClick = onExit) {
+                Text("Exit")
+            }
             result?.let { Text(it) }
         }
 
